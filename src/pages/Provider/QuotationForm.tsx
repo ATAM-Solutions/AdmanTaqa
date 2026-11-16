@@ -238,7 +238,7 @@ export default function QuotationForm({ rfqId, quoting, draft, revise, onClose }
 
   const num = (k: "amount" | "laborCost" | "materialCost", label: string, required = false, hint?: string) => (
     <Field id={`q-${k}`} label={label} required={required} hint={hint} error={errorsFor(k)[0] ? msg(errorsFor(k)[0]) : undefined} t={t}>
-      <Input id={`q-${k}`} dir="ltr" inputMode="decimal" autoComplete="off" value={values[k]} disabled={send.isPending}
+      <Input id={`q-${k}`} dir="ltr" {...numberProps("any")} autoComplete="off" value={values[k]} disabled={send.isPending}
         onChange={(e) => edit(k, normalizeNumberInput(e.target.value))} onBlur={() => touch(k)}
         aria-invalid={!!errorsFor(k)[0]} aria-required={required} aria-describedby={describedBy(`q-${k}`, !!hint, !!errorsFor(k)[0])} className="h-11" />
     </Field>
@@ -257,7 +257,7 @@ export default function QuotationForm({ rfqId, quoting, draft, revise, onClose }
     return (
       <Field id={`q-${v}`} required={kind === "duration"} label={t(kind === "duration" ? "quoteForm.fields.duration" : "quoteForm.fields.warrantyPeriod")} hint={t(kind === "duration" ? "quoteForm.fields.durationHint" : "quoteForm.fields.warrantyHint")} error={e ? msg(e) : undefined} t={t}>
         <div className="flex gap-2">
-          <Input id={`q-${v}`} dir="ltr" inputMode="numeric" autoComplete="off" value={values[v]} disabled={send.isPending} className="h-11 min-w-0 flex-1"
+          <Input id={`q-${v}`} dir="ltr" {...numberProps("1", kind === "duration" ? 1 : 0)} autoComplete="off" value={values[v]} disabled={send.isPending} className="h-11 min-w-0 flex-1"
             onChange={(ev) => edit(v, normalizeNumberInput(ev.target.value))} onBlur={() => touch(kind)} aria-invalid={!!e} aria-describedby={describedBy(`q-${v}`, true, !!e)} />
           <select id={`q-${u}`} aria-label={t("quoteForm.fields.unit")} className="h-11 w-32 rounded-md border bg-background px-2 text-sm" value={values[u]} disabled={send.isPending}
             onChange={(ev) => edit(u, ev.target.value as never)} onBlur={() => touch(kind)}>
@@ -310,7 +310,7 @@ export default function QuotationForm({ rfqId, quoting, draft, revise, onClose }
               <div key={i} className="flex flex-col gap-2 rounded-md border p-2 sm:flex-row sm:items-start" data-testid="quote-term">
                 <div className="w-full space-y-1 sm:w-32">
                   <Label htmlFor={`q-term-${i}-percent`} className="text-xs">{t("quoteForm.terms.percent")} %</Label>
-                  <Input id={`q-term-${i}-percent`} dir="ltr" inputMode="decimal" autoComplete="off" value={term.percent} disabled={send.isPending} className="h-11"
+                  <Input id={`q-term-${i}-percent`} dir="ltr" {...numberProps("any")} autoComplete="off" value={term.percent} disabled={send.isPending} className="h-11"
                     onChange={(e) => editTerm(i, { percent: normalizeNumberInput(e.target.value) })} onBlur={() => touch("terms")} aria-invalid={!!pe} aria-describedby={pe ? `q-term-${i}-percent-err` : undefined} />
                   {pe ? <p id={`q-term-${i}-percent-err`} className="text-xs text-destructive" role="alert">{msg(pe)}</p> : null}
                 </div>
@@ -390,6 +390,19 @@ export default function QuotationForm({ rfqId, quoting, draft, revise, onClose }
     </Card>
   );
 }
+
+/**
+ * Numeric fields are real number inputs (numeric keypad, no letters, no negatives): money, duration, warranty and percentages.
+ * 'e', '+' and '-' are blocked and the mouse wheel cannot change the value. The validators still check precision and ranges.
+ */
+const numberProps = (step: string, min = 0) => ({
+  type: "number" as const,
+  inputMode: step === "1" ? ("numeric" as const) : ("decimal" as const),
+  min,
+  step,
+  onKeyDown: (e: React.KeyboardEvent<HTMLInputElement>) => { if (["e", "E", "+", "-"].includes(e.key)) e.preventDefault(); },
+  onWheel: (e: React.WheelEvent<HTMLInputElement>) => e.currentTarget.blur(),
+});
 
 const describedBy = (id: string, hint: boolean, error: boolean) => [hint ? `${id}-hint` : null, error ? `${id}-err` : null].filter(Boolean).join(" ") || undefined;
 

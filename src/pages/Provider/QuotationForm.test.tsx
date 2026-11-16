@@ -46,6 +46,16 @@ describe("QuotationForm (initial render)", () => {
     expect(html).toContain('inputMode="decimal"');
     expect(html).toContain('dir="ltr"');
   });
+  it("money, duration, warranty and percentage fields are real number inputs; labor and materials are optional, the total is required", async () => {
+    const html = await render("en");
+    for (const id of ["q-amount", "q-laborCost", "q-materialCost", "q-durationValue", "q-warrantyValue", "q-term-0-percent"]) {
+      expect(html, id).toMatch(new RegExp(`<input[^>]*id="${id}"[^>]*type="number"|<input[^>]*type="number"[^>]*id="${id}"`));
+    }
+    expect(html).not.toMatch(/<input[^>]*id="q-(amount|laborCost|materialCost)"[^>]*type="text"/);
+    expect(html).toMatch(/id="q-amount"[^>]*aria-required="true"/);
+    expect(html).not.toMatch(/id="q-laborCost"[^>]*aria-required="true"/);
+    expect(html).not.toMatch(/id="q-materialCost"[^>]*aria-required="true"/);
+  });
   it("starts with one 100 % installment due on approval and the exact-100 hint", async () => {
     const html = await render("en");
     expect(html.match(/data-testid="quote-term"/g)?.length).toBe(1);
