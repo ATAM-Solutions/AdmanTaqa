@@ -12,6 +12,7 @@ import { fetchJobReview } from "@/api/services/externalReviewService";
 import { useAuth } from "@/context/AuthContext";
 import { useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { externalStatusLabel } from "@/lib/externalStatus";
 import { useParams, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -42,6 +43,7 @@ const MAX_RECEIPT_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
 
 export default function StationJobOrderDetail() {
   const { t, i18n } = useTranslation("station");
+  const { t: tFlow } = useTranslation("flow");
   const { id } = useParams<{ id: string }>();
   const { data: order, isLoading } = useStationJobOrderById(id ?? null);
   const { data: reports = [] } = useStationJobOrderReports(id ?? null);
@@ -80,6 +82,7 @@ export default function StationJobOrderDetail() {
     status: order?.status,
     paymentRejected,
     milestones: schedule.data,
+    hasPermission,
     legacyAwaitingStation: showPaymentSection,
     reviewStage: review?.reviewStage,
     canReviewMaintenance: hasPermission("external_maintenance_v2.maintenance_review"),
@@ -245,9 +248,9 @@ export default function StationJobOrderDetail() {
               order.ServiceRequest?.formData?.description ??
               t("jobOrderDetail.jobOrderFallback", { id: order.id })}
           </CardTitle>
-          <p className="text-sm text-muted-foreground">
-            {t("jobOrderDetail.statusLabel")} <Badge variant="secondary">{order.status}</Badge>
-          </p>
+          <div className="text-sm text-muted-foreground">
+            {t("jobOrderDetail.statusLabel")} <Badge variant="secondary">{externalStatusLabel(tFlow, order.status)}</Badge>
+          </div>
         </CardHeader>
         <CardContent className="space-y-4">
           {canApproveOrRejectOrder && (

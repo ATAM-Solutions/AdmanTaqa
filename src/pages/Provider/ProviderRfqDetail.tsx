@@ -1,5 +1,6 @@
 import { useParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { externalStatusLabel } from "@/lib/externalStatus";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -187,7 +188,7 @@ export default function ProviderRfqDetail() {
                 {title}
               </CardTitle>
               <div className="flex flex-wrap items-center gap-2 text-sm">
-                <Badge variant="secondary">{rfq.status ?? "—"}</Badge>
+                <Badge variant="secondary">{externalStatusLabel(tFlow, rfq.status)}</Badge>
                 {priority && <span className="text-muted-foreground">{t("rfqDetail.priority", { priority })}</span>}
                 <span className="text-muted-foreground flex items-center gap-1">
                   <Calendar className="h-3.5 w-3.5" />

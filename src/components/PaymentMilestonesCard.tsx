@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { DashboardLoadError } from "@/components/DashboardLoadError";
 import { getApiErrorMessage } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
+import { milestoneActions } from "@/lib/paymentMilestoneActions";
 import {
   PaymentApiError,
   confirmMilestoneReceived,
@@ -36,8 +37,6 @@ const CODES = [
 export default function PaymentMilestonesCard({ side, jobOrderId }: { side: "station" | "provider"; jobOrderId: number | string }) {
   const { t, i18n } = useTranslation("payments");
   const { hasPermission } = useAuth();
-  // the Provider Manager (not provider finance) requests the final installment after the station's technical closure
-  const canRequest = hasPermission("provider_job_v2.review_report");
   const qc = useQueryClient();
   const key = ["payment-milestones", side, String(jobOrderId)];
   const busy = useRef(false);
@@ -87,12 +86,9 @@ export default function PaymentMilestonesCard({ side, jobOrderId }: { side: "sta
             {(q.data ?? []).map((m) => {
               const w = m.workflow;
               const stage = w?.stage ?? "DUE_LATER";
-              // who must act next, said explicitly so nobody is left guessing (null → the "why" line below explains)
-              const next =
-                stage === "AWAITING_PROVIDER_REQUEST" ? (side === "provider" ? (w?.request?.allowed && canRequest ? "you.request" : "waiting.request") : "waiting.providerRequest")
-                : stage === "AWAITING_REPORT" ? (side === "station" ? (w?.report.allowed ? "you.report" : null) : "waiting.station")
-                : stage === "AWAITING_RECEIPT_CONFIRMATION" ? (side === "provider" ? (w?.confirmReceipt.allowed ? "you.confirm" : null) : "waiting.provider")
-                : null;
+              // what THIS viewer may do (server decision for the viewer; older API narrowed by the viewer's own permissions)
+              const act = milestoneActions(w, side, hasPermission);
+              const next = act.next;
               return (
                 <li key={m.id} className="space-y-2 rounded-md border p-3" data-testid="milestone" data-stage={stage} data-milestone-id={m.id}>
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -104,17 +100,19 @@ export default function PaymentMilestonesCard({ side, jobOrderId }: { side: "sta
                   {m.referenceNumber ? <p className="text-xs" dir="auto">{t("reference")}: <span dir="ltr">{m.referenceNumber}</span></p> : null}
                   {m.receiptUrl ? <p className="text-xs"><a className="text-primary hover:underline" href={m.receiptUrl} target="_blank" rel="noopener noreferrer" data-testid="milestone-receipt">{t("openReceipt")}</a></p> : null}
 
-                  {side === "station" && w?.report.allowed ? (
+                  {act.canReport ? (
                     <div className="grid gap-2 sm:grid-cols-2" data-testid="report-form">
                       <div className="space-y-1">
                         <Label className="text-xs">{t("referenceNumber")}</Label>
                         <Input dir="ltr" value={ref[m.id] ?? ""} onChange={(e) => setRef((p) => ({ ...p, [m.id]: e.target.value }))} />
                       </div>
-                      <div className="space-y-1">
-                        <Label className="text-xs">{t("receipt")}</Label>
-                        <input type="file" accept="image/*,application/pdf" data-testid="receipt-input" className="block w-full text-sm"
-                          onChange={(e) => setFile((p) => ({ ...p, [m.id]: e.target.files?.[0] }))} />
-                      </div>
+                      {act.canUploadReceipt ? (
+                        <div className="space-y-1">
+                          <Label className="text-xs">{t("receipt")}</Label>
+                          <input type="file" accept="image/*,application/pdf" data-testid="receipt-input" className="block w-full text-sm"
+                            onChange={(e) => setFile((p) => ({ ...p, [m.id]: e.target.files?.[0] }))} />
+                        </div>
+                      ) : null}
                       <div className="sm:col-span-2">
                         <Button size="sm" disabled={pending || (!(ref[m.id] ?? "").trim() && !file[m.id])} data-testid="report-sent"
                           onClick={() => run.mutate(async () => {
@@ -128,20 +126,20 @@ export default function PaymentMilestonesCard({ side, jobOrderId }: { side: "sta
                       </div>
                     </div>
                   ) : null}
-                  {side === "provider" && w?.confirmReceipt.allowed ? (
+                  {act.canConfirm ? (
                     <Button size="sm" disabled={pending} data-testid="confirm-received" onClick={() => run.mutate(() => confirmMilestoneReceived(jobOrderId, m.id))}>
                       {t("confirmReceived")}
                     </Button>
                   ) : null}
-                  {side === "provider" && stage === "AWAITING_PROVIDER_REQUEST" && w?.request?.allowed && canRequest ? (
+                  {act.canRequest ? (
                     <Button size="sm" disabled={pending} data-testid="request-installment" onClick={() => run.mutate(async () => { await requestFinalInstallment(jobOrderId, m.id); })}>
                       {t("requestInstallment")}
                     </Button>
                   ) : null}
                   {/* why nothing can be done now */}
-                  {w && !(side === "station" ? w.report.allowed : stage === "AWAITING_PROVIDER_REQUEST" ? Boolean(w.request?.allowed && canRequest) : w.confirmReceipt.allowed) && stage !== "SETTLED" ? (
+                  {act.why ? (
                     <p className="text-xs text-muted-foreground" data-testid="milestone-why">
-                      {t(`why.${side === "station" ? w.report.reason : stage === "AWAITING_PROVIDER_REQUEST" ? (w.request?.reason ?? w.confirmReceipt.reason) : w.confirmReceipt.reason}`, { defaultValue: t(`stageHint.${stage}`) })}
+                      {t(`why.${act.why}`, { defaultValue: t(`stageHint.${stage}`) })}
                     </p>
                   ) : null}
                 </li>

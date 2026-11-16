@@ -1,3 +1,4 @@
+import { milestoneActions } from "@/lib/paymentMilestoneActions";
 import type { Milestone } from "@/api/services/paymentMilestoneService";
 
 /** Read-only roll-up of an installment schedule, used by the summaries on the RFQ / Quotation / Request pages. */
@@ -33,6 +34,7 @@ export function summarizePayments(milestones: Milestone[]): PaymentProgress {
 export type NextActionKey =
   | "provider.confirmPayment"
   | "provider.waitStationPayment"
+  | "provider.waitPaymentAuthorised"
   | "provider.assignOperator"
   | "provider.work"
   | "provider.rework"
@@ -48,6 +50,7 @@ export type NextActionKey =
   | "provider.waitRequest"
   | "station.reportPayment"
   | "station.waitProviderConfirm"
+  | "station.waitPaymentAuthorised"
   | "station.legacyPayment"
   | "station.review"
   | "station.reviewMaintenance"
@@ -89,6 +92,8 @@ interface JobInput {
   canReviewOperations?: boolean;
   /** provider: the viewer holds provider_job_v2.review_report (approves the technician's report, requests the final installment) */
   canReviewReport?: boolean;
+  /** the viewer's permission check: payment buttons are offered only to a viewer who may take them (see milestoneActions) */
+  hasPermission?: (permission: string) => boolean;
   /** every installment confirmed by the provider; undefined while unknown */
   financiallySettled?: boolean;
 }
@@ -105,16 +110,20 @@ export function nextJobAction(i: JobInput): NextAction {
   if (i.paymentRejected) return { key: side === "station" ? "station.paymentRejected" : "provider.waitStationPayment", actor: side === "station" ? "you" : "other" };
 
   const ms = i.milestones ?? [];
+  const has = i.hasPermission ?? (() => true);
+  const acts = ms.map((m) => milestoneActions(m.workflow, side, has));
   if (side === "provider") {
-    if (ms.some((m) => m.workflow?.confirmReceipt.allowed)) return { key: "provider.confirmPayment", actor: "you" };
+    if (acts.some((a) => a.canConfirm)) return { key: "provider.confirmPayment", actor: "you" };
+    if (ms.some((m) => m.workflow?.stage === "AWAITING_RECEIPT_CONFIRMATION")) return { key: "provider.waitPaymentAuthorised", actor: "other" };
     if (ms.some((m) => m.workflow?.stage === "AWAITING_PROVIDER_REQUEST")) {
-      return ms.some((m) => m.workflow?.stage === "AWAITING_PROVIDER_REQUEST" && m.workflow.request?.allowed)
+      return acts.some((a) => a.canRequest)
         ? { key: "provider.requestFinalInstallment", actor: "you" }
         : { key: "provider.waitRequest", actor: "other" };
     }
     if (ms.some((m) => m.workflow?.stage === "AWAITING_REPORT")) return { key: "provider.waitStationPayment", actor: "other" };
   } else {
-    if (ms.some((m) => m.workflow?.report.allowed)) return { key: "station.reportPayment", actor: "you" };
+    if (acts.some((a) => a.canReport)) return { key: "station.reportPayment", actor: "you" };
+    if (ms.some((m) => m.workflow?.stage === "AWAITING_REPORT" && (m.workflow.report.allowed || m.workflow.nextActor === "STATION_PAYMENT_AUTHORISED"))) return { key: "station.waitPaymentAuthorised", actor: "other" };
     if (ms.some((m) => m.workflow?.stage === "AWAITING_PROVIDER_REQUEST")) return { key: "station.waitProviderRequest", actor: "other" };
     if (ms.some((m) => m.workflow?.stage === "AWAITING_RECEIPT_CONFIRMATION")) return { key: "station.waitProviderConfirm", actor: "other" };
     if (i.legacyAwaitingStation) return { key: "station.legacyPayment", actor: "you" };

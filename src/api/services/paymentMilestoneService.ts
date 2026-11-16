@@ -3,7 +3,11 @@ import axiosInstance from "@/api/config";
 export interface MilestoneWorkflow {
   stage: "DUE_LATER" | "AWAITING_PROVIDER_REQUEST" | "AWAITING_REPORT" | "AWAITING_RECEIPT_CONFIRMATION" | "SETTLED" | "DISPUTED";
   due: boolean;
-  report: { actor: string; allowed: boolean; reason: string | null };
+  /** true when `allowed` already accounts for the VIEWER's effective permissions (newer API); absent on older responses */
+  viewerAware?: boolean;
+  /** who must act next, independent of the viewer */
+  nextActor?: "STATION_PAYMENT_AUTHORISED" | "PROVIDER_PAYMENT_AUTHORISED" | "PROVIDER_MANAGER" | null;
+  report: { actor: string; allowed: boolean; reason: string | null; canUploadReceipt?: boolean };
   confirmReceipt: { actor: string; allowed: boolean; reason: string | null };
   /** review-chain jobs only: the Provider Manager must request the final installment after technical closure */
   request?: { actor: "PROVIDER_MANAGER" | string; allowed: boolean; reason: string | null };

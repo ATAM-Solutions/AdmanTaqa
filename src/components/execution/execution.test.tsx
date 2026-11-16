@@ -507,7 +507,7 @@ describe("Final installment request (chain step 7)", () => {
     }
   });
   it("legacy / other stages are unchanged: the station reports AWAITING_REPORT as before", async () => {
-    perms = [];
+    perms = ["station.job_orders.confirm_sent"];
     const html = await card("en", "station", ms(wf("AWAITING_REPORT", { allowed: false, reason: null }, { allowed: true, reason: null })));
     expect(html).toContain('data-testid="report-sent"');
   });

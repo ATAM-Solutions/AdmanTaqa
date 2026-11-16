@@ -39,6 +39,8 @@ const wf = (stage: string, due: boolean, report: boolean, confirm: boolean) => (
 const ms = (id: number, seq: number, pct: number, trigger: string, status: string, workflow: ReturnType<typeof wf>) =>
   ({ id, sequence: seq, percent: String(pct), trigger, amount: "500.000", currency: "OMR", status, receiptUrl: null, referenceNumber: null, workflow });
 
+const STATION_PAY = ["station.job_orders.confirm_sent"];
+const PROVIDER_PAY = ["provider.payments.confirm_received"];
 const SINGLE_REQUESTED = [ms(1, 1, 100, "ON_APPROVAL", "REQUESTED", wf("AWAITING_REPORT", true, true, false))];
 
 async function render(lng: "en" | "ar", client: (qc: QueryClient) => void, ui: React.ReactElement, route = "/x/7", path = "/x/:id") {
@@ -64,6 +66,7 @@ async function render(lng: "en" | "ar", client: (qc: QueryClient) => void, ui: R
 
 describe("installment card — a single 100% payment and who acts next", () => {
   it("station: the single 100% milestone says it is the station's step, with one report form and no duplicate", async () => {
+    perms = STATION_PAY;
     const html = await render("en", (qc) => qc.setQueryData(["payment-milestones", "station", "7"], SINGLE_REQUESTED), <PaymentMilestonesCard side="station" jobOrderId={7} />);
     expect(html).toContain("100%");
     expect(html).toContain('data-next="you.report"');
@@ -78,6 +81,7 @@ describe("installment card — a single 100% payment and who acts next", () => {
     expect(html).not.toContain('data-testid="confirm-received"');
   });
   it("after the report: provider's step is to confirm; the station is told not to pay again", async () => {
+    perms = PROVIDER_PAY;
     const sent = [ms(1, 1, 100, "ON_APPROVAL", "SENT_BY_STATION", wf("AWAITING_RECEIPT_CONFIRMATION", true, false, true))];
     const p = await render("en", (qc) => qc.setQueryData(["payment-milestones", "provider", "7"], sent), <PaymentMilestonesCard side="provider" jobOrderId={7} />);
     expect(p).toContain('data-next="you.confirm"');
@@ -99,6 +103,7 @@ describe("installment card — a single 100% payment and who acts next", () => {
     expect(html).toContain("Not due yet");
   });
   it("Arabic wording", async () => {
+    perms = STATION_PAY;
     const html = await render("ar", (qc) => qc.setQueryData(["payment-milestones", "station", "7"], SINGLE_REQUESTED), <PaymentMilestonesCard side="station" jobOrderId={7} />);
     expect(html).toContain("خطوتك: أبلغ عن هذه الدفعة");
     const p = await render("ar", (qc) => qc.setQueryData(["payment-milestones", "provider", "7"], SINGLE_REQUESTED), <PaymentMilestonesCard side="provider" jobOrderId={7} />);
@@ -115,6 +120,7 @@ describe("legacy single-payment form (station job order page)", () => {
     qc.setQueryData(["payment-milestones", "station", "7"], milestones);
   };
   it("is HIDDEN when the job has installments (no duplicate payment-submission buttons)", async () => {
+    perms = STATION_PAY;
     const html = await render("en", seed(SINGLE_REQUESTED), stationUi, "/station-job-orders/7", "/station-job-orders/:id");
     expect(html).not.toContain('data-testid="legacy-payment-form"');
     expect(html).toContain('data-testid="milestones-card"');

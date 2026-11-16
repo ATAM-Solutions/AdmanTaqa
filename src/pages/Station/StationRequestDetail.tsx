@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { externalStatusLabel, quoteStatusLabel } from "@/lib/externalStatus";
 import { useParams, Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -33,6 +34,7 @@ export default function StationRequestDetail() {
   const { t: tCommon } = useTranslation("common");
   const { t: tActivity } = useTranslation("activity");
   const { t: tReport } = useTranslation("finalReport");
+  const { t: tQuotations } = useTranslation("quotations");
   const { t: tFlow } = useTranslation("flow");
   const { t: tQuoteRaw } = useTranslation("station", { keyPrefix: "quoteView" });
   const tQuote = (key: string, options?: Record<string, unknown>) => tQuoteRaw(key, options) as string;
@@ -161,7 +163,7 @@ export default function StationRequestDetail() {
         <CardHeader>
           <CardTitle>{request.title ?? request.formData?.description ?? t("requestDetail.requestFallback", { id: request.id })}</CardTitle>
           <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground mt-1">
-            <Badge variant="secondary">{request.status}</Badge>
+            <Badge variant="secondary">{externalStatusLabel(tFlow, request.status)}</Badge>
             {request.formData?.priority && (
               <span className="capitalize">{t("requestDetail.priorityLabel", { priority: request.formData.priority })}</span>
             )}
@@ -290,7 +292,7 @@ export default function StationRequestDetail() {
                           variant={isRejected ? "destructive" : isWithdrawn ? "secondary" : "default"}
                           className="shrink-0"
                         >
-                          {q.status ?? "—"}
+                          {quoteStatusLabel(tQuotations, q.status)}
                         </Badge>
                       </div>
                       <QuoteOfferDetails quote={q} />

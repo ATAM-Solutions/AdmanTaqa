@@ -43,7 +43,9 @@
     "PAYMENT_NOT_SENT_YET": "The station has not reported this payment yet.",
     "MILESTONE_NOT_REQUESTED": "The station can report the transfer only after the provider requests this installment.",
     "MILESTONE_ALREADY_REQUESTED": "Already requested.",
-    "REQUEST_NOT_APPLICABLE": "This installment is not requested separately."
+    "REQUEST_NOT_APPLICABLE": "This installment is not requested separately.",
+    "INSUFFICIENT_PERMISSIONS": "Your role cannot take this step.",
+    "TECHNICIAN_ROLE_RESTRICTED": "This step is not part of the technician role."
   },
   "errors": {
     "generic": "The action could not be completed.",
@@ -71,7 +73,9 @@
       "station": "Waiting for the station to report this payment.",
       "provider": "Reported. Waiting for the provider to confirm receipt — do not send this payment again.",
       "request": "Waiting for the Provider Manager to request this installment.",
-      "providerRequest": "Waiting for the service provider to request this installment."
+      "providerRequest": "Waiting for the service provider to request this installment.",
+      "stationPayment": "Waiting for the Station Owner or a payments-authorised user to report this payment.",
+      "providerPayment": "Waiting for the Provider Owner or an authorised accountant to confirm receipt."
     }
   },
   "requestInstallment": "Request final installment"

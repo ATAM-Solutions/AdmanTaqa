@@ -14,6 +14,7 @@ import ProviderManagerReviewPanel from "@/components/execution/ProviderManagerRe
 import { fetchJobReview } from "@/api/services/externalReviewService";
 import { useParams, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { externalStatusLabel } from "@/lib/externalStatus";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -32,6 +33,7 @@ import { AsyncBoundary } from "@/components/patterns/AsyncBoundary";
 
 export default function ProviderJobOrderDetail() {
   const { t, i18n } = useTranslation("provider");
+  const { t: tFlow } = useTranslation("flow");
   const { id } = useParams<{ id: string }>();
   const { hasPermission } = useAuth();
   // payment amounts are commercial data: only finance/management roles can load them (Operators execute the job)
@@ -75,6 +77,7 @@ export default function ProviderJobOrderDetail() {
     status: order?.status,
     paymentRejected: order?.paymentRecord?.status === "REJECTED",
     milestones: schedule.data,
+    hasPermission,
     operatorCount: jobOrderOperatorsList.length,
     hasVisit: review ? reviewVisits.length > 0 : jobOrderVisitsList.length > 0,
     hasCompletedVisit: reviewVisits.some((v) => v.status === "COMPLETED"),
@@ -232,7 +235,7 @@ export default function ProviderJobOrderDetail() {
               <Badge variant="outline" className="text-xs font-normal">{requestPriority}</Badge>
             )}
             {requestPriority && <span>·</span>}
-            <Badge variant="secondary">{order.status}</Badge>
+            <Badge variant="secondary">{externalStatusLabel(tFlow, order.status)}</Badge>
           </div>
           {requestDescription && (
             <p className="text-sm text-muted-foreground mt-2">{requestDescription}</p>

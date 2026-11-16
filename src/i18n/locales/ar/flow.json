@@ -69,7 +69,8 @@
       "waitProviderManager": "تم إرسال التقرير. بانتظار اعتماد مدير المزوّد له قبل وصوله إلى المحطة.",
       "waitFinalClosure": "اعتمده مدير التشغيل. بانتظار إغلاق أمر العمل فنياً من مدير الصيانة في المحطة.",
       "requestFinalInstallment": "أُغلق أمر العمل فنياً. اطلب الدفعة الأخيرة (انظر الدفعات أدناه).",
-      "waitRequest": "أُغلق أمر العمل فنياً. يجب أن يطلب مدير المزوّد الدفعة الأخيرة."
+      "waitRequest": "أُغلق أمر العمل فنياً. يجب أن يطلب مدير المزوّد الدفعة الأخيرة.",
+      "waitPaymentAuthorised": "بانتظار مالك المزوّد أو محاسب مخوّل لتأكيد استلام الدفعة."
     },
     "station": {
       "reportPayment": "أبلغ بالدفعة برقم مرجع التحويل أو بالإيصال (انظر الدفعات أدناه).",
@@ -85,7 +86,34 @@
       "closeWorkOrder": "اعتمد مدير التشغيل العمل. أغلق أمر العمل (الإغلاق الفني) ليتمكن المزوّد من طلب الدفعة الأخيرة.",
       "waitFinalClosure": "بانتظار الإغلاق الفني لأمر العمل من مدير الصيانة.",
       "waitProviderManager": "بانتظار انتهاء المزوّد من مراجعته الداخلية للتقرير.",
-      "waitProviderRequest": "بانتظار أن يطلب المزوّد الدفعة الأخيرة."
+      "waitProviderRequest": "بانتظار أن يطلب المزوّد الدفعة الأخيرة.",
+      "waitPaymentAuthorised": "بانتظار مالك المحطة أو مستخدم مخوّل بالمدفوعات للإبلاغ عن الدفعة."
     }
+  },
+  "externalStatus": {
+    "SUBMITTED_BY_STATION": "قدّمتها المحطة",
+    "TRIAGED_BY_OPERATOR": "تم الفرز",
+    "SENT_TO_PROVIDERS": "أُرسل إلى المزوّدين",
+    "QUOTING_OPEN": "جمع العروض",
+    "AWAITING_PROVIDER_QUOTE": "بانتظار عروض المزوّدين",
+    "QUOTES_RECEIVED": "وصلت العروض",
+    "QUOTE_SELECTED": "تم اختيار المزوّد",
+    "AWAITING_PAYMENT": "بانتظار الدفع",
+    "CREATED": "تم الإنشاء",
+    "ACTIVE": "نشط",
+    "IN_PROGRESS": "قيد التنفيذ",
+    "IN_EXECUTION": "قيد التنفيذ",
+    "WAITING_PARTS": "بانتظار قطع الغيار",
+    "UNDER_REVIEW": "قيد المراجعة",
+    "REWORK_REQUIRED": "يتطلب إعادة عمل",
+    "SUSPENDED": "معلّق",
+    "COMPLETED_BY_TECHNICIAN": "أنجزها الفني",
+    "AWAITING_PROVIDER_MANAGER_REVIEW": "بانتظار مراجعة المزوّد",
+    "AWAITING_MAINTENANCE_MANAGER_REVIEW": "بانتظار مراجعة الصيانة",
+    "AWAITING_OPERATIONS_CLOSURE": "بانتظار إغلاق العمليات",
+    "COMPLETED": "مكتمل",
+    "CLOSED": "مغلق",
+    "CANCELLED": "ملغى",
+    "REJECTED": "مرفوض"
   }
 }
