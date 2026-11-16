@@ -170,7 +170,13 @@
       "warranty": "Warranty",
       "scopeOfWork": "Scope of work",
       "technicalProposal": "Technical offer",
-      "notes": "Notes"
+      "notes": "Notes",
+      "duration": "Duration",
+      "warrantyPeriod": "Warranty period",
+      "unit": "Unit",
+      "amountHint": "Total price including labor and materials.",
+      "durationHint": "Required to submit. A positive whole number of hours or days. A draft may leave it empty.",
+      "warrantyHint": "Optional. Enter 0 for no warranty."
     },
     "terms": {
       "title": "Payment schedule",
@@ -178,7 +184,11 @@
       "when": "Due when",
       "add": "Add installment",
       "remove": "Remove installment",
-      "sum": "Total: {{sum}}% (must be 100%)"
+      "sum": "Total: {{sum}}% (must be 100%)",
+      "hint": "Percentages must total exactly 100%, follow the job timeline, and at least one installment must be due on approval or at job start.",
+      "remaining": "Remaining: {{rest}}%",
+      "trigger": "Due when",
+      "total": "Total: {{sum}}%"
     },
     "errors": {
       "generic": "The quotation could not be submitted.",
@@ -189,8 +199,106 @@
       "CURRENCY_REQUIRED": "Choose a currency.",
       "QUOTE_PRICING_INVALID": "Check these fields: {{fields}}.",
       "QUOTE_NOT_DRAFT": "This quotation was already submitted.",
-      "QUOTE_ATTACHMENT_LIMIT": "Too many attachments."
+      "QUOTE_ATTACHMENT_LIMIT": "Too many attachments.",
+      "QUOTE_ATTACHMENT_TYPE": "The file type is not allowed (PDF or images only).",
+      "QUOTE_ATTACHMENT_TOO_LARGE": "A file is larger than 15 MB.",
+      "QUOTE_ATTACHMENT_DUPLICATE": "This file is already attached.",
+      "QUOTE_ATTACHMENT_UPLOAD_FAILED": "A file could not be uploaded. Your quotation is saved as a draft; retry to continue.",
+      "QUOTE_NOT_REVISABLE": "This quotation can no longer be revised.",
+      "VALIDATION_FAILED": "The server rejected some values. Check the amounts and the payment schedule.",
+      "uploadStage": "Uploading “{{name}}” failed: {{reason}} Your quotation is saved as a draft; retry to continue with the remaining files.",
+      "QUOTE_IS_DRAFT": "This quotation is still a draft: submit it instead of revising it.",
+      "QUOTE_PRICING_REQUIRED": "Enter the pricing to save the revision.",
+      "QUOTE_ATTACHMENT_LOCKED": "The files of this quotation can no longer be changed."
     },
-    "noAttachments": "No attachments yet."
+    "noAttachments": "No attachments yet.",
+    "required": "required",
+    "requiredNote": "Fields marked * are required.",
+    "fix": "Please correct the highlighted fields.",
+    "submitting": "Submitting…",
+    "units": {
+      "DAYS": "day(s)",
+      "HOURS": "hour(s)",
+      "MONTHS": "month(s)"
+    },
+    "durationText": "{{value}} {{unit}}",
+    "noWarranty": "No warranty",
+    "draft": {
+      "saved": "Saved quotation",
+      "pricing": "Pricing",
+      "terms": "Payment schedule",
+      "stored": "Uploaded",
+      "waiting": "Waiting",
+      "failed": "Failed – will retry",
+      "uploading": "Uploading…",
+      "pending": "Files to upload",
+      "resume": "Your quotation was saved as a draft. Nothing you entered was lost: finish the upload and submit."
+    },
+    "files": {
+      "hint": "PDF or images, up to 15 MB each, maximum 10 files. Attachments are optional."
+    },
+    "validation": {
+      "AMOUNT_REQUIRED": "Enter the total amount.",
+      "AMOUNT_INVALID": "Enter a valid amount (numbers only, up to {{decimals}} decimals).",
+      "AMOUNT_ZERO": "The total amount must be greater than zero.",
+      "MONEY_INVALID": "Enter a valid amount (numbers only, up to {{decimals}} decimals).",
+      "CURRENCY_REQUIRED": "Choose a currency.",
+      "TOTAL_BELOW_COMPONENTS": "The total amount cannot be less than labor cost plus materials cost.",
+      "DURATION_INVALID": "Duration must be a positive whole number.",
+      "DURATION_UNIT_INVALID": "Choose hours or days for the duration.",
+      "WARRANTY_INVALID": "Warranty must be a whole number (0 means no warranty).",
+      "WARRANTY_UNIT_INVALID": "Choose days or months for the warranty.",
+      "TEXT_TOO_LONG": "Too long (maximum {{max}} characters).",
+      "PAYMENT_TERMS_COUNT_INVALID": "A payment schedule needs between 1 and {{max}} installments.",
+      "PAYMENT_TERMS_PERCENT_INVALID": "Enter a percentage above 0 and up to 100 with at most 2 decimals.",
+      "PAYMENT_TERMS_SEQUENCE_INVALID": "Installment numbers must be unique.",
+      "PAYMENT_TERMS_TRIGGER_INVALID": "Choose when this installment is due.",
+      "PAYMENT_TERMS_SUM_INVALID": "Installments must total exactly 100% (now {{sum}}%).",
+      "PAYMENT_TERMS_ORDER_INVALID": "Installments must follow the job timeline: approval, job start, completion, then closure.",
+      "PAYMENT_TERMS_NO_START_INSTALLMENT": "At least one installment must be due on approval or at job start, otherwise the job cannot start.",
+      "VALIDATION_FAILED": "The server rejected some values. Check the amounts and the payment schedule.",
+      "QUOTE_ATTACHMENT_TYPE": "{{name}}: only PDF and image files (JPEG, PNG, GIF, WebP) are allowed.",
+      "QUOTE_ATTACHMENT_TOO_LARGE": "{{name}} is larger than {{mb}} MB.",
+      "QUOTE_ATTACHMENT_EMPTY": "{{name}} is empty.",
+      "QUOTE_ATTACHMENT_DUPLICATE": "{{name}} is already attached.",
+      "QUOTE_ATTACHMENT_LIMIT": "You can attach at most {{max}} files.",
+      "DURATION_REQUIRED": "Enter the duration to submit the quotation."
+    },
+    "saveDraft": "Save as draft",
+    "draftSaved": "Draft saved. Submit it when you are ready.",
+    "revise": {
+      "title": "Edit quotation #{{id}}",
+      "edit": "Edit quotation",
+      "submit": "Save & submit revision",
+      "cancel": "Cancel",
+      "saved": "Revision submitted. The station sees the updated quotation.",
+      "hint": "Your changes are submitted as a new version. The previous versions stay in the history. Payment schedule changes replace the current schedule.",
+      "existingFiles": "Attachments already on this quotation",
+      "filesKept": "Existing attachments are kept. New files you add below are attached to the quotation.",
+      "allowed": "You can edit this quotation until the station selects a provider.",
+      "denied": {
+        "SELECTED": "The station selected this quotation, so it can no longer be edited.",
+        "REJECTED": "The station rejected this quotation, so it cannot be edited.",
+        "WITHDRAWN": "This quotation was withdrawn and cannot be edited.",
+        "DRAFT": "This is a draft. Open the draft form above to complete and submit it.",
+        "NO_PERMISSION": "You do not have permission to edit quotations.",
+        "OTHER": "This quotation can no longer be edited."
+      },
+      "history": {
+        "title": "Revision history",
+        "loading": "Loading history…",
+        "error": "Could not load the revision history.",
+        "version": "Version {{n}}",
+        "current": "Current",
+        "amount": "Total",
+        "duration": "Duration",
+        "termsReplaced": "Payment schedule changed in this revision",
+        "empty": "No revisions yet."
+      },
+      "fileRemoved": "File removed. A record of it is kept for audit.",
+      "removeConfirm": "Remove this file from the quotation?",
+      "removeYes": "Remove"
+    },
+    "saveDraftChanges": "Save draft changes"
   }
 }

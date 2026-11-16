@@ -14,6 +14,7 @@ import {
 import { ChevronLeft, Building2, MapPin, Calendar, Hash, Briefcase, CreditCard, Info, ExternalLink } from "lucide-react";
 import useProviderRfqById from "@/hooks/Provider/useProviderRfqById";
 import { getQuotePaymentTerms } from "@/types/provider";
+import QuoteRevisionPanel from "./QuoteRevisionPanel";
 import { formatDate as formatDateShared } from "@/lib/i18n/formatters";
 import { AsyncBoundary } from "@/components/patterns/AsyncBoundary";
 import PaymentProgressSummary from "@/components/flow/PaymentProgressSummary";
@@ -21,16 +22,24 @@ import FlowBreadcrumb from "@/components/flow/FlowBreadcrumb";
 import { useAuth } from "@/context/AuthContext";
 import QuotationForm from "./QuotationForm";
 
+/** Stored pricing as an object (a JSON column can come back as text from some database drivers). */
+const asPricing = (v: unknown): Record<string, unknown> | undefined => {
+  if (typeof v === "string") { try { const o = JSON.parse(v); return o && typeof o === "object" ? (o as Record<string, unknown>) : undefined; } catch { return undefined; } }
+  return v && typeof v === "object" ? (v as Record<string, unknown>) : undefined;
+};
+
 /** Resolve pricing details from quote: either pricingDetails (flattened API) or latest ProviderQuoteRevision.pricingJson. */
 function getQuotePricingDetails(q: {
-  pricingDetails?: Record<string, unknown>;
-  ProviderQuoteRevisions?: Array<{ pricingJson?: Record<string, unknown> }>;
+  pricingDetails?: Record<string, unknown> | string;
+  ProviderQuoteRevisions?: Array<{ pricingJson?: Record<string, unknown> | string }>;
 }): Record<string, unknown> | undefined {
-  if (q.pricingDetails && Object.keys(q.pricingDetails).length > 0) return q.pricingDetails;
+  const direct = asPricing(q.pricingDetails);
+  if (direct && Object.keys(direct).length > 0) return direct;
   const revisions = q.ProviderQuoteRevisions;
   if (Array.isArray(revisions) && revisions.length > 0) {
     const latest = revisions.slice().sort((a, b) => ((b as { version?: number }).version ?? 0) - ((a as { version?: number }).version ?? 0))[0];
-    if (latest?.pricingJson && Object.keys(latest.pricingJson).length > 0) return latest.pricingJson;
+    const p = asPricing(latest?.pricingJson);
+    if (p && Object.keys(p).length > 0) return p;
   }
   return undefined;
 }
@@ -225,9 +234,9 @@ export default function ProviderRfqDetail() {
                   quoting={(rfq as { quoting?: { open?: boolean; canSubmit?: boolean; reason?: string | null } }).quoting}
                   draft={(() => {
                     const d = quotes.find((x: { status?: string }) => x.status === "DRAFT") as
-                      | { id: number; attachments?: { id?: number; fileName?: string; fileUrl?: string }[] }
+                      | { id: number; attachments?: { id?: number; fileName?: string; fileUrl?: string }[]; pricingDetails?: Record<string, unknown> | string | null; quotePaymentTerms?: { sequence?: number; percent?: number | string; trigger?: string }[] }
                       | undefined;
-                    return d ? { id: d.id, attachments: d.attachments } : null;
+                    return d ? { id: d.id, attachments: d.attachments, pricingDetails: d.pricingDetails, quotePaymentTerms: d.quotePaymentTerms } : null;
                   })()}
                 />
                 <p className="text-sm font-medium mb-2">{t("rfqDetail.yourQuotes")}</p>
@@ -415,6 +424,7 @@ export default function ProviderRfqDetail() {
                                   </div>
                                 )}
                               </div>
+                              <QuoteRevisionPanel rfqId={rfq.id} quote={{ id: q.id, status: q.status, attachments: (q as { attachments?: { id?: number; fileName?: string; fileUrl?: string }[] }).attachments, pricingDetails: q.pricingDetails ?? null, quotePaymentTerms: quotePaymentTerms as { sequence?: number; percent?: number | string; trigger?: string }[] }} />
                             </li>
                           );
                         })}

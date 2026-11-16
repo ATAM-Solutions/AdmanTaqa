@@ -15,6 +15,7 @@ import { ChevronLeft, AlertCircle, Building2, MapPin, Phone, Calendar, XCircle, 
 import { toast } from "sonner";
 import useStationRequestById from "@/hooks/Station/useStationRequestById";
 import useSelectQuote from "@/hooks/Station/useSelectQuote";
+import { expectedVersionFor, isQuoteVersionConflict } from "./quoteVersion";
 import useRejectQuote from "@/hooks/Station/useRejectQuote";
 import { formatDate } from "@/lib/i18n/formatters";
 import { Input } from "@/components/ui/input";
@@ -36,11 +37,12 @@ export default function StationRequestDetail() {
   const { t: tQuoteRaw } = useTranslation("station", { keyPrefix: "quoteView" });
   const tQuote = (key: string, options?: Record<string, unknown>) => tQuoteRaw(key, options) as string;
   const { id } = useParams<{ id: string }>();
-  const { data: request, isLoading } = useStationRequestById(id ?? null);
+  const { data: request, isLoading, isFetching } = useStationRequestById(id ?? null);
   const selectQuoteMutation = useSelectQuote();
   const rejectQuoteMutation = useRejectQuote();
 
   const [selectedQuoteId, setSelectedQuoteId] = useState<string>("");
+  const [quoteChanged, setQuoteChanged] = useState(false);
   const [rejectQuoteId, setRejectQuoteId] = useState<number | null>(null);
   const [rejectReason, setRejectReason] = useState("");
 
@@ -68,11 +70,21 @@ export default function StationRequestDetail() {
       toast.error(t("requestDetail.toasts.selectQuoteRequired"));
       return;
     }
+    setQuoteChanged(false);
     selectQuoteMutation.mutate(
-      { requestId: id, providerQuoteId: Number(selectedQuoteId) },
+      { requestId: id, providerQuoteId: Number(selectedQuoteId), expectedVersion: expectedVersionFor(quotes, Number(selectedQuoteId)) },
       {
         onSuccess: () => toast.success(t("requestDetail.toasts.quoteSelected")),
-        onError: (e) => toast.error(e instanceof Error ? e.message : t("requestDetail.toasts.selectQuoteFailed")),
+        onError: (e) => {
+          if (isQuoteVersionConflict(e)) {
+            // never accept the revised price on the station's behalf: clear the choice, show what happened, the data reloads
+            setSelectedQuoteId("");
+            setQuoteChanged(true);
+            toast.error(t("requestDetail.toasts.quoteChangedTitle"));
+            return;
+          }
+          toast.error(e instanceof Error ? e.message : t("requestDetail.toasts.selectQuoteFailed"));
+        },
       }
     );
   };
@@ -296,6 +308,12 @@ export default function StationRequestDetail() {
             <>
               {selectableQuotes.length > 0 && (
                 <div className="space-y-2">
+                  {quoteChanged ? (
+                    <div role="alert" data-testid="quote-changed-notice" className="rounded-md border border-amber-500/50 bg-amber-500/10 p-3 text-sm">
+                      <p className="font-medium">{t("requestDetail.toasts.quoteChangedTitle")}</p>
+                      <p>{t("requestDetail.toasts.quoteChanged")}</p>
+                    </div>
+                  ) : null}
                   <p className="text-sm font-medium">{t("requestDetail.selectQuoteHeading")}</p>
                   <div className="flex gap-2 items-center">
                     <Select value={selectedQuoteId} onValueChange={setSelectedQuoteId}>
@@ -313,7 +331,7 @@ export default function StationRequestDetail() {
                     <Button
                       size="sm"
                       onClick={handleSelectQuote}
-                      disabled={selectQuoteMutation.isPending || !selectedQuoteId}
+                      disabled={selectQuoteMutation.isPending || isFetching || !selectedQuoteId}
                     >
                       {t("requestDetail.select")}
                     </Button>

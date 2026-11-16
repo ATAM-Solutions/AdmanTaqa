@@ -66,7 +66,10 @@ interface ServiceRequestApiResponse {
 /** The API names the provider/price fields differently from the summary the pages use: map them once, keep everything else. */
 function normalizeQuote(raw: unknown) {
   const q = raw as Record<string, unknown>;
-  const pricing = (q.pricingJson ?? q.pricing ?? null) as Record<string, unknown> | null;
+  // some database drivers hand a JSON column back as text: read it instead of showing a quotation without a price
+  const rawPricing = q.pricingJson ?? q.pricing ?? null;
+  let pricing = rawPricing as Record<string, unknown> | null;
+  if (typeof rawPricing === "string") { try { pricing = JSON.parse(rawPricing) as Record<string, unknown>; } catch { pricing = null; } }
   const amountRaw = q.amount ?? pricing?.amount;
   const amount = amountRaw == null || amountRaw === "" ? undefined : Number(amountRaw);
   const terms = (q.QuotePaymentTerms ?? q.paymentTerms ?? []) as { sequence: number; percent: number | string; trigger: string; note?: string | null }[];
@@ -135,10 +138,13 @@ export async function sendStationRequestToProviders(
   return response.data;
 }
 
-/** POST /api/station/requests/:id/select-quote — Body: { "providerQuoteId": <id> } (per work-order-flow doc). هنا يُنشأ Job Order. */
+/**
+ * POST /api/station/requests/:id/select-quote — Body: { "providerQuoteId": <id>, "expectedVersion"?: <version the station reviewed> }.
+ * With `expectedVersion` the server refuses (409 QUOTE_VERSION_CHANGED) when the provider revised the quotation in the meantime.
+ */
 export async function selectStationRequestQuote(
   requestId: number | string,
-  body: { providerQuoteId: number }
+  body: { providerQuoteId: number; expectedVersion?: number }
 ): Promise<unknown> {
   const response = await axiosInstance.post(
     `station/requests/${requestId}/select-quote`,

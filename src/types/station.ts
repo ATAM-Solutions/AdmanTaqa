@@ -114,6 +114,8 @@ export interface ProviderQuoteSummary {
   status?: string;
   validUntil?: string;
   rejectionReason?: string | null;
+  /** Increases with every provider revision; echoed back as `expectedVersion` when the station selects the quotation. */
+  version?: number | null;
   /** Offer details the provider entered (labour, materials, timeline, warranty, scope, notes...). */
   pricing?: Record<string, unknown> | null;
   paymentTerms?: { sequence: number; percent: number; trigger: string; note?: string | null }[];

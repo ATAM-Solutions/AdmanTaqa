@@ -373,7 +373,9 @@
       "uploadFailed": "فشل الرفع.",
       "reasonRequired": "أدخل سبب الرفض.",
       "quoteRejected": "تم رفض العرض.",
-      "rejectFailed": "فشل الرفض."
+      "rejectFailed": "فشل الرفض.",
+      "quoteChanged": "عدّل المزوّد هذا العرض بعد أن فتحته. تم تحديث الصفحة: راجع السعر الجديد وجدول الدفع ثم اختر مجددًا.",
+      "quoteChangedTitle": "قام المزوّد بتحديث العرض"
     }
   },
   "jobOrderDetail": {

@@ -373,7 +373,9 @@
       "uploadFailed": "Upload failed.",
       "reasonRequired": "Enter a rejection reason.",
       "quoteRejected": "Quote rejected.",
-      "rejectFailed": "Reject failed."
+      "rejectFailed": "Reject failed.",
+      "quoteChanged": "The provider changed this quotation after you opened it. The page was refreshed: review the new price and payment schedule, then select again.",
+      "quoteChangedTitle": "Quotation updated by the provider"
     }
   },
   "jobOrderDetail": {
