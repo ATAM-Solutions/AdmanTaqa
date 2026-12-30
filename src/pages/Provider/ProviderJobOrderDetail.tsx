@@ -9,6 +9,7 @@ import { useState, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import ProviderExecutionPanel from "@/components/execution/ProviderExecutionPanel";
 import OutcomeBadges from "@/components/execution/OutcomeBadges";
+import FinalReportLink from "@/components/execution/FinalReportLink";
 import ReviewHistory from "@/components/execution/ReviewHistory";
 import ProviderManagerReviewPanel from "@/components/execution/ProviderManagerReviewPanel";
 import { fetchJobReview } from "@/api/services/externalReviewService";
@@ -80,7 +81,7 @@ export default function ProviderJobOrderDetail() {
     hasPermission,
     operatorCount: jobOrderOperatorsList.length,
     hasVisit: review ? reviewVisits.length > 0 : jobOrderVisitsList.length > 0,
-    hasCompletedVisit: reviewVisits.some((v) => v.status === "COMPLETED"),
+    hasCompletedVisit: reviewVisits.some((v) => v.status === "COMPLETED") && review?.newVisitAllowed !== true,
     reviewStage: review?.reviewStage,
     canReviewReport: hasPermission("provider_job_v2.review_report"),
     financiallySettled: review ? review.outcome.financiallySettled : undefined,
@@ -179,6 +180,7 @@ export default function ProviderJobOrderDetail() {
       <FlowBreadcrumb side="provider" current="jobOrder" rfqId={order.externalRequestId} quoteId={order.providerQuoteId} jobOrderId={order.id} />
       <NextActionBanner action={nextAction} />
       {review && <OutcomeBadges review={review} />}
+      {review?.outcome.technicalApproved && <FinalReportLink to={`/reports/jobs/${order.id}`} />}
       <ProviderManagerReviewPanel
         jobOrderId={order.id}
         review={review}

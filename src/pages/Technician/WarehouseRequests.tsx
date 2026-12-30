@@ -66,11 +66,11 @@ export default function WarehouseRequests() {
             <ul className="divide-y" data-testid="warehouse-list">
               {data.items.map((row) => (
                 <li key={row.id} className="space-y-1 py-3">
-                  <p className="text-sm font-medium" dir="auto">
+                  <p className="text-sm font-medium">
                     <Link className="underline" to={`/warehouse-requests/${row.id}`} data-testid="open-request">
+                      {row.workOrderTitle ? <><bdi>{row.workOrderTitle}</bdi>{" — "}</> : null}
                       {t("warehouseRequests.request", { id: row.id })}
                     </Link>
-                    {row.workOrderTitle ? ` — ${row.workOrderTitle}` : ""}
                   </p>
                   <p className="text-xs text-muted-foreground">
                     <Badge variant="outline">{tw(`status.${row.status}`, { defaultValue: row.status })}</Badge>

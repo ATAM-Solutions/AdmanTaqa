@@ -91,7 +91,7 @@ export async function fetchWarehouseRequests(page = 1, limit = 20, status?: stri
       createdAt: str(r.createdAt),
       stationName: str(obj(r.Branch)?.nameEn) ?? str(obj(r.Branch)?.nameAr),
       warehouseName: str(obj(r.Warehouse)?.name),
-      workOrderTitle: str(obj(r.WorkOrder)?.title),
+      workOrderTitle: str(obj(r.InternalWorkOrder)?.title) ?? str(obj(r.WorkOrder)?.title),
       itemCount: Array.isArray(r.WarehouseOrderItems) ? (r.WarehouseOrderItems as unknown[]).length : 0,
     }));
   return { items, total, page: p, limit: l || limit };

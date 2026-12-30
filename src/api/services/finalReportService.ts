@@ -1,7 +1,7 @@
 import axiosInstance from "@/api/config";
 
 export type ReportStage = "PROGRESS" | "COMPLETED" | "FINAL" | "CANCELLED";
-export type ReportRoot = "workOrder" | "stationRequest";
+export type ReportRoot = "workOrder" | "stationRequest" | "providerJob";
 export type UsedBasis = "RECORDED" | "DEFAULT_OR_UNCONFIRMED" | "NOT_YET_RECORDED" | "NONE_ISSUED";
 
 export interface ReportEvent {
@@ -73,7 +73,8 @@ export interface FinalReport {
   missing: string[];
 }
 
-const base = (root: ReportRoot, id: number | string) => (root === "workOrder" ? `internal/work-orders/${id}/final-report` : `station/requests/${id}/final-report`);
+const ROOTS: Record<ReportRoot, string> = { workOrder: "internal/work-orders", stationRequest: "station/requests", providerJob: "provider/job-orders" };
+const base = (root: ReportRoot, id: number | string) => `${ROOTS[root]}/${id}/final-report`;
 
 export async function fetchFinalReport(root: ReportRoot, id: number | string): Promise<FinalReport> {
   const res = await axiosInstance.get(base(root, id));

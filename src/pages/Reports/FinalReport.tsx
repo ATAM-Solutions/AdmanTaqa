@@ -89,7 +89,7 @@ export function FinalReportView({ report, lng, t, ta, header }: FinalReportViewP
   const tone = report.stage === "FINAL" ? "border-green-600/50 bg-green-50 text-green-900 dark:bg-green-950/30 dark:text-green-200" : report.stage === "CANCELLED" ? "border-destructive/50 bg-destructive/5 text-destructive" : "border-amber-500/50 bg-amber-50 text-amber-900 dark:bg-amber-950/30 dark:text-amber-200";
   const transition = (e: ReportEvent) => (e.from && e.to && e.from !== e.to ? `${status(e.from)} › ${status(e.to)}` : e.to ? status(e.to) : null);
   const authFiles = report.photos.filter((p) => p.source === "REPORT" && p.url);
-  const plainFiles = report.photos.filter((p) => p.source !== "REPORT");
+  const plainFiles = report.photos.filter((p) => p.source !== "REPORT" || !p.url);
   const phases = ["BEFORE", "DURING", "AFTER"];
   const otherPhases = [...new Set(plainFiles.map((p) => p.phase))].filter((p) => !phases.includes(p));
 
@@ -254,6 +254,7 @@ export function FinalReportView({ report, lng, t, ta, header }: FinalReportViewP
 }
 
 const KNOWN_STATUS: Record<number, string> = { 403: "noAccess", 404: "noAccess", 503: "busy" };
+const BACK: Record<ReportRoot, string> = { workOrder: "/internal-work-orders", stationRequest: "/station-requests", providerJob: "/provider-job-orders" };
 
 /** One page for both workflows: the work order of an internal maintenance and the external request. */
 export default function FinalReportPage({ root }: { root: ReportRoot }) {
@@ -263,7 +264,7 @@ export default function FinalReportPage({ root }: { root: ReportRoot }) {
   const [pdfLang, setPdfLang] = useState<"en" | "ar">(i18n.language.startsWith("ar") ? "ar" : "en");
   const [busy, setBusy] = useState(false);
   const q = useQuery({ queryKey: ["final-report", root, id], queryFn: () => fetchFinalReport(root, id as string), enabled: !!id, retry: false, refetchOnWindowFocus: false });
-  const backTo = root === "workOrder" ? `/internal-work-orders/${id}` : `/station-requests/${id}`;
+  const backTo = `${BACK[root]}/${id}`;
   const status = (q.error as { response?: { status?: number } } | null)?.response?.status ?? null;
 
   const download = async () => {
@@ -311,7 +312,8 @@ export default function FinalReportPage({ root }: { root: ReportRoot }) {
       {q.isLoading ? (
         <p className="flex items-center gap-2 text-sm text-muted-foreground" role="status"><Loader2 className="h-4 w-4 animate-spin" /> {t("loading")}</p>
       ) : q.isError ? (
-        status === 403 || status === 404 ? <p className="text-destructive" role="alert" data-testid="report-no-access">{t("noAccess")}</p>
+        status === 409 ? <p className="text-muted-foreground" role="status" data-testid="report-not-ready">{t("notReady")}</p>
+          : status === 403 || status === 404 ? <p className="text-destructive" role="alert" data-testid="report-no-access">{t("noAccess")}</p>
           : <DashboardLoadError error={q.error} fallbackMessage={t("loadFailed")} onRetry={() => q.refetch()} />
       ) : q.data ? (
         <FinalReportView report={q.data} lng={i18n.language} t={t as unknown as Translate} ta={ta as unknown as Translate} header={header} />

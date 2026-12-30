@@ -304,7 +304,7 @@ export async function fetchProviderVisitById(visitId: number | string): Promise<
 /** Doc (7.10): POST /api/provider/visits/:visitId/complete — إكمال الزيارة (اختياري completionNote). */
 export async function completeProviderVisit(
   visitId: number | string,
-  body?: { completionNote?: string }
+  body?: { completionNote?: string; moreVisitsNeeded?: boolean }
 ): Promise<unknown> {
   const response = await axiosInstance.post(
     `provider/visits/${visitId}/complete`,
@@ -441,7 +441,7 @@ export async function fetchProviderJobOrderTimeline(
 /** Doc (7.18): POST /api/provider/job-orders/:id/submit-completion — تسليم الأمر للمراجعة (body: completionNote اختياري) */
 export async function submitProviderJobOrderForCompletion(
   jobOrderId: number | string,
-  body?: { completionNote?: string }
+  body?: { completionNote?: string; moreVisitsNeeded?: boolean }
 ): Promise<unknown> {
   const response = await axiosInstance.post(
     `provider/job-orders/${jobOrderId}/submit-completion`,

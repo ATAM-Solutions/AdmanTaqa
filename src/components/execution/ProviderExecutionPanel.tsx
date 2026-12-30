@@ -35,7 +35,7 @@ import { geoIssueFromError, readPosition, type GeoIssue } from "@/lib/geoCheckin
 import type { ProviderReportItem } from "@/types/provider";
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
-const ERROR_CODES = ["TWO_STEP_REVIEW_REQUIRED", "STATUS_SET_BY_REVIEW_WORKFLOW", "FINAL_REPORT_REQUIRED"] as const;
+const ERROR_CODES = ["TWO_STEP_REVIEW_REQUIRED", "STATUS_SET_BY_REVIEW_WORKFLOW", "FINAL_REPORT_REQUIRED", "VISIT_ALREADY_COMPLETED"] as const;
 
 interface Props {
   jobOrderId: number;
@@ -86,6 +86,8 @@ export default function ProviderExecutionPanel({ jobOrderId, status, review, ass
     hasManualPermission: canManualCheckin, hasAssignPermission: canAssign, viewerIsAssigned, operators: assignedOperators, status,
     visits: visits.map((v) => ({ id: v.id, status: v.status, visitDate: v.visitDate })),
   });
+  // the server says whether this execution cycle may still take a visit; without that answer, a completed visit closes it
+  const newVisitAllowed = review?.newVisitAllowed ?? (!hasCompletedVisit || status === "WAITING_PARTS" || status === "REWORK_REQUIRED");
   const draft = reports.find((r) => r.status === "DRAFT");
   const lastReturned = [...reports].filter((r) => r.status === "REJECTED").sort((a, b) => b.id - a.id)[0];
 
@@ -135,6 +137,7 @@ export default function ProviderExecutionPanel({ jobOrderId, status, review, ass
   // ── visit ──
   const [note, setNote] = useState("");
   const [completion, setCompletion] = useState("");
+  const [moreVisits, setMoreVisits] = useState(false);
   const [reason, setReason] = useState("");
   const [photoKind, setPhotoKind] = useState<"before" | "after" | "other">("before");
   const photoRef = useRef<HTMLInputElement>(null);
@@ -237,6 +240,8 @@ export default function ProviderExecutionPanel({ jobOrderId, status, review, ass
               <h3 className="flex items-center gap-1 text-sm font-medium"><Play className="h-4 w-4" aria-hidden /> {t("visit.title")}</h3>
               {!hasOperator ? <p className="text-sm text-muted-foreground">{t("visit.needOperator")}</p> : checkedIn ? (
                 <p className="text-sm"><Badge variant="secondary">{t("visit.checkedIn")}</Badge> {checkedIn.visitDate}</p>
+              ) : !newVisitAllowed ? (
+                <p className="text-sm text-muted-foreground" data-testid="visit-done">{t("visit.done")}</p>
               ) : openVisit ? (
                 <div className="space-y-2">
                   <div className="flex flex-wrap gap-2">
@@ -291,7 +296,11 @@ export default function ProviderExecutionPanel({ jobOrderId, status, review, ass
                 <div className="space-y-1">
                   <Label htmlFor="visit-complete" className="text-xs">{t("evidence.completionNote")}</Label>
                   <Textarea id="visit-complete" rows={2} value={completion} onChange={(e) => setCompletion(e.target.value)} />
-                  <Button size="sm" disabled={busy || !canNote} onClick={() => run.mutate(async () => { await completeProviderVisit(checkedIn.id, { completionNote: completion.trim() || undefined }); setCompletion(""); toast.success(t("toasts.visitCompleted")); })} data-testid="complete-visit">{t("evidence.completeVisit")}</Button>
+                  <label className="flex items-center gap-2 text-sm">
+                    <input type="checkbox" checked={moreVisits} onChange={(e) => setMoreVisits(e.target.checked)} data-testid="more-visits-needed" />
+                    {t("evidence.moreVisitsNeeded")}
+                  </label>
+                  <Button size="sm" disabled={busy || !canNote} onClick={() => run.mutate(async () => { await completeProviderVisit(checkedIn.id, { completionNote: completion.trim() || undefined, moreVisitsNeeded: moreVisits }); setCompletion(""); setMoreVisits(false); toast.success(t("toasts.visitCompleted")); })} data-testid="complete-visit">{t("evidence.completeVisit")}</Button>
                 </div>
               </section>
             )}
@@ -301,6 +310,7 @@ export default function ProviderExecutionPanel({ jobOrderId, status, review, ass
               <section className="space-y-3" aria-label={t("steps.report")} data-testid="final-report-form">
                 <h3 className="flex items-center gap-1 text-sm font-medium"><Send className="h-4 w-4" aria-hidden /> {t("report.title")}</h3>
                 <p className="text-xs text-muted-foreground">{t("report.hint")}</p>
+                {newVisitAllowed ? <p className="text-xs font-medium" data-testid="report-only-when-finished">{t("report.onlyWhenFinished")}</p> : null}
                 <div className="space-y-1">
                   <Label htmlFor="rep-findings" className="text-xs">{t("report.findings")} *</Label>
                   <Textarea id="rep-findings" rows={3} value={values.findings} onChange={(e) => setForm({ ...values, findings: e.target.value })} />

@@ -65,6 +65,7 @@ function normalizeWorkflow(raw: unknown): InternalWorkflowState | null {
     nextActor: actor === "TECHNICIAN" || actor === "MAINTENANCE_MANAGER" || actor === "OPERATIONS_MANAGER" ? actor : null,
     partsBlockingClosure: w.partsBlockingClosure === true,
     canFinalClose: w.canFinalClose === true,
+    returnedByOperations: w.returnedByOperations === true,
   };
 }
 
@@ -170,7 +171,8 @@ export async function fetchInternalWorkOrders(params?: {
   const items = rawItems
     .map(normalizeItem)
     .filter((r): r is InternalWorkOrderItem => r != null);
-  const total = (data as { total?: number })?.total ?? items.length;
+  const pagination = (data as { pagination?: { total?: number } })?.pagination;
+  const total = (data as { total?: number })?.total ?? pagination?.total ?? items.length;
   const page = (data as { page?: number })?.page ?? params?.page ?? 1;
   const limit = (data as { limit?: number })?.limit ?? params?.limit ?? 20;
   return { items, total, page, limit };
@@ -313,6 +315,10 @@ export const opsReturnInternalWorkOrder = (id: number | string, comment: string)
  */
 export const warehouseReturnInternalWorkOrder = (id: number | string, returnNote?: string) =>
   patchOrderAction(id, "warehouse-return", returnNote && returnNote.trim() ? { returnNote: returnNote.trim() } : {});
+
+/** Review-chain order returned by Operations: APPROVE resends it to Operations, REJECT returns it to the technician. */
+export const decideReturnedInternalWorkOrder = (id: number | string, decision: "APPROVE" | "REJECT", reviewNote?: string) =>
+  patchOrderAction(id, "review", { decision, ...(reviewNote && reviewNote.trim() ? { reviewNote: reviewNote.trim() } : {}) });
 
 /** Maintenance Manager final closure; 409 PARTS_UNRESOLVED carries the blocking lines. */
 export const finalCloseInternalWorkOrder = (id: number | string, comment?: string) =>

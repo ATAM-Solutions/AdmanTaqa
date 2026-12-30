@@ -353,6 +353,8 @@ export default function TaskDetail() {
             </p>
           ) : null}
 
+          {canReview ? <SparePartRequestsPanel root="task" id={task.id} onChanged={refresh} /> : null}
+
           {(techActions.length > 0 || pendingReview || submittedReview || (canExecute && (task.status === "PENDING_APPROVAL" || chainApprovedReadOnly))) && (
             <Card>
               <CardHeader><CardTitle className="text-base">{t("actions.title")}</CardTitle></CardHeader>
@@ -552,7 +554,7 @@ export default function TaskDetail() {
             </CardContent>
           </Card>
 
-          <SparePartRequestsPanel root="task" id={task.id} onChanged={refresh} />
+          {!canReview ? <SparePartRequestsPanel root="task" id={task.id} onChanged={refresh} /> : null}
 
           <Card>
             <CardHeader><CardTitle className="text-base">{t("activity.title")}</CardTitle></CardHeader>

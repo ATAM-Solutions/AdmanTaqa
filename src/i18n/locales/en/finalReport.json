@@ -145,5 +145,6 @@
     "HIGH": "High",
     "URGENT": "Urgent",
     "CRITICAL": "Critical"
-  }
+  },
+  "notReady": "The final report is available after the technical closure."
 }

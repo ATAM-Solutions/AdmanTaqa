@@ -71,7 +71,8 @@
     "manualReason": "Reason for manual check-in",
     "checkInManual": "Check in manually",
     "mobileHint": "Check-in needs your location (or the station QR code on the mobile app).",
-    "start": "Start work"
+    "start": "Start work",
+    "done": "The field work is completed. Continue with the final report and submit it for review."
   },
   "evidence": {
     "title": "Notes, photos and files",
@@ -86,8 +87,9 @@
     "file": "Supporting file",
     "uploadFile": "Upload file",
     "limits": "Images or PDF, up to 5 MB.",
-    "completionNote": "What was done in this visit",
-    "completeVisit": "Finish visit"
+    "completionNote": "Technician's on-site notes",
+    "completeVisit": "Finish visit",
+    "moreVisitsNeeded": "The work is not finished — another visit is needed"
   },
   "report": {
     "title": "Final maintenance report",
@@ -100,7 +102,8 @@
     "photoCount": "{{count}} photo(s) attached",
     "saveFirst": "Save the draft to attach completion photos.",
     "saveDraft": "Save draft",
-    "submit": "Submit for review"
+    "submit": "Submit for review",
+    "onlyWhenFinished": "Submit the final report only when the whole job is finished."
   },
   "toasts": {
     "started": "Work started.",
@@ -132,7 +135,8 @@
     "MILESTONE_SEQUENCE_BLOCKED": "An earlier installment must be settled first.",
     "MILESTONE_ALREADY_SENT": "This payment was already reported.",
     "NOT_ASSIGNED_OPERATOR": "Only the operator assigned to this job can do this.",
-    "INSUFFICIENT_PERMISSIONS": "You do not have permission for this action."
+    "INSUFFICIENT_PERMISSIONS": "You do not have permission for this action.",
+    "VISIT_ALREADY_COMPLETED": "The work is already completed. A new visit is possible only after it is returned for rework."
   },
   "station": {
     "title": "Technical review",

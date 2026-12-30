@@ -129,6 +129,7 @@ const navGroups: NavGroup[] = [
       { id: "warehouseInventory", labelKey: "warehouseInventory", path: "/warehouse-inventory", icon: PackageOpen },
       { id: "internalWorkOrders", labelKey: "internalWorkOrders", path: "/internal-work-orders", icon: Briefcase },
       { id: "internalReviewQueue", labelKey: "internalReviewQueue", path: "/internal-work-orders/review-queue", icon: ClipboardCheck },
+      { id: "internalMaintenanceReports", labelKey: "internalMaintenanceReports", path: "/internal-work-orders/reports", icon: FileOutput },
       { id: "maintenanceReports", labelKey: "maintenanceReports", path: "/maintenance-reports", icon: ClipboardList },
       { id: "externalRequests", labelKey: "externalRequests", path: "/station-requests", icon: Briefcase },
       { id: "stationJobOrders", labelKey: "stationJobOrders", path: "/station-job-orders", icon: Briefcase },

@@ -76,27 +76,31 @@
         "MAINTENANCE_MANAGER": "the Maintenance Manager",
         "OPERATIONS_MANAGER": "the Operations Manager"
       },
+      "awaitingAssignment": "Awaiting assignment",
       "stage": {
         "NOT_STARTED": "Work has not started yet. A technician needs to be assigned and begin the task.",
+        "AWAITING_ASSIGNMENT": "No worker is assigned yet. Assign a worker first so the work can start.",
         "IN_EXECUTION": "The technician is working on this order. When the task is completed, the Maintenance Manager reviews the report.",
         "AWAITING_MAINTENANCE_REVIEW": "The technician's report is waiting for the Maintenance Manager's approval. Approving it sends the order to Operations automatically.",
-        "AWAITING_OPERATIONS_REVIEW": "The Operations Manager must confirm the completed work or return it to the technician with a comment.",
+        "AWAITING_OPERATIONS_REVIEW": "Operations confirms the finished work or returns it to Maintenance with a comment.",
         "AWAITING_FINAL_CLOSURE": "Operations confirmed the work. The Maintenance Manager performs the final closure.",
         "AWAITING_WAREHOUSE_RETURN": "Spare parts are being returned to the warehouse.",
-        "CLOSED": "This work order is closed."
+        "CLOSED": "This work order is closed.",
+        "RETURNED_BY_OPERATIONS": "Operations returned the work to Maintenance. The Maintenance Manager resends it to Operations or returns it to the technician."
       },
       "comment": {
         "label": "Comment",
-        "hintOps": "Optional when confirming, required when returning to the technician.",
+        "hintOps": "Optional when confirming, required when returning to Maintenance.",
         "hintClose": "Optional.",
-        "placeholder": "Write a comment"
+        "placeholder": "Write a comment",
+        "hintReturned": "Optional when resending, required when returning to the technician."
       },
       "ops": {
         "confirm": "Confirm work",
-        "return": "Return to technician",
-        "returnNeedsComment": "Write a comment to return the work to the technician.",
+        "return": "Return to Maintenance",
+        "returnNeedsComment": "Write a comment to return the work to Maintenance.",
         "confirmed": "Work confirmed. The order now awaits final closure.",
-        "returned": "Work returned to the technician.",
+        "returned": "The work was returned to Maintenance.",
         "separationNote": "You approved the maintenance stage of this order, so another operations user must confirm it. You can still return it with a comment."
       },
       "finalClose": {
@@ -112,6 +116,7 @@
         "close": "Confirm closure"
       },
       "parts": {
+        "unsettledWarning": "Spare parts are not settled yet. The order cannot be finally closed until they are.",
         "title": "Spare parts reconciliation",
         "none": "No spare parts were issued for this order.",
         "part": "Part",
@@ -177,8 +182,23 @@
         "WORK_ORDER_REVIEW_CHAIN": "This order follows the new review chain. Review the technician's task report instead.",
         "INSUFFICIENT_PERMISSIONS": "You do not have permission to do this.",
         "OPERATIONS_ROLE_REQUIRED": "Only the Operations Manager or the Station Owner can confirm or return the work at the operations step.",
-        "SEPARATION_OF_DUTIES": "You approved the maintenance stage of this order, so a different operations user must confirm it. You can still return it with a comment."
+        "SEPARATION_OF_DUTIES": "You approved the maintenance stage of this order, so a different operations user must confirm it. You can still return it with a comment.",
+        "TASKS_NOT_APPROVED": "Approve every technician report before resending to Operations."
+      },
+      "returned": {
+        "resend": "Resend to Operations",
+        "toTechnician": "Return to technician",
+        "resent": "The work was sent to Operations.",
+        "sentBack": "The work was returned to the technician."
       }
+    },
+    "reports": {
+      "title": "Maintenance reports",
+      "subtitle": "Internal work orders confirmed by Operations: awaiting final closure or closed.",
+      "empty": "No reports yet.",
+      "report": "View report",
+      "order": "Work order",
+      "loadFailed": "Could not load the reports."
     }
   },
   "jobOrders": {

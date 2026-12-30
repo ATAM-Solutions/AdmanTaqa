@@ -275,6 +275,11 @@ export const ROUTE_ACCESS_RULES: Record<string, AccessRule> = {
     orgTypes: ["FUEL_STATION"],
     anyPermissions: ["internal_work_orders.review", "internal_work_orders.ops_confirm"],
   },
+  // Maintenance Manager: orders confirmed by Operations (awaiting final closure, or closed) and their reports.
+  "internal-work-orders/reports": {
+    orgTypes: ["FUEL_STATION"],
+    anyPermissions: ["internal_work_orders.review"],
+  },
   "internal-work-orders/:id": {
     orgTypes: ["FUEL_STATION"],
     anyPermissions: ["internal_work_orders.read"],
@@ -321,6 +326,11 @@ export const ROUTE_ACCESS_RULES: Record<string, AccessRule> = {
   "reports/requests/:id": {
     orgTypes: ["FUEL_STATION"],
     anyPermissions: ["station.requests.read"],
+  },
+  // provider copy of the external report (the server requires the job to be its own, and technically closed)
+  "reports/jobs/:id": {
+    orgTypes: ["SERVICE_PROVIDER"],
+    anyPermissions: ["provider.job_orders.read"],
   },
   "linked-providers": {
     orgTypes: ["FUEL_STATION"],

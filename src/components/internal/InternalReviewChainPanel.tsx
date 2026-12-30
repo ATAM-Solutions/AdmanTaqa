@@ -12,6 +12,7 @@ import { useAuth } from "@/context/AuthContext";
 import { InternalOrderActionError } from "@/api/services/internalWorkOrderService";
 import useOpsConfirmInternalWorkOrder from "@/hooks/Station/useOpsConfirmInternalWorkOrder";
 import useOpsReturnInternalWorkOrder from "@/hooks/Station/useOpsReturnInternalWorkOrder";
+import useDecideReturnedInternalWorkOrder from "@/hooks/Station/useDecideReturnedInternalWorkOrder";
 import useFinalCloseInternalWorkOrder from "@/hooks/Station/useFinalCloseInternalWorkOrder";
 import useReviewInternalWorkOrder from "@/hooks/Station/useReviewInternalWorkOrder";
 import useCloseInternalWorkOrder from "@/hooks/Station/useCloseInternalWorkOrder";
@@ -29,6 +30,7 @@ const ERROR_CODES = [
   "OPERATIONS_ROLE_REQUIRED",
   "SEPARATION_OF_DUTIES",
   "COMMENT_REQUIRED",
+  "TASKS_NOT_APPROVED",
   "PARTS_UNRESOLVED",
   "WORK_ORDER_NOT_AWAITING_OPS_CONFIRMATION",
   "WORK_ORDER_NOT_AWAITING_FINAL_CLOSURE",
@@ -180,6 +182,7 @@ export default function InternalReviewChainPanel({ order }: { order: InternalWor
   const opsConfirm = useOpsConfirmInternalWorkOrder();
   const opsReturn = useOpsReturnInternalWorkOrder();
   const finalClose = useFinalCloseInternalWorkOrder();
+  const returnedDecision = useDecideReturnedInternalWorkOrder();
   const legacyReview = useReviewInternalWorkOrder();
   const legacyClose = useCloseInternalWorkOrder();
   const warehouseReturn = useWarehouseReturnInternalWorkOrder();
@@ -194,7 +197,7 @@ export default function InternalReviewChainPanel({ order }: { order: InternalWor
   const opsView = viewerOperations(order, canOps);
   const opsBlockedBySeparation = opsView.authoritative && opsView.reason === "SEPARATION_OF_DUTIES" && order.status === "AWAITING_OPS_CONFIRMATION";
   const wf = order.workflow;
-  const busy = opsConfirm.isPending || opsReturn.isPending || finalClose.isPending || legacyReview.isPending || legacyClose.isPending || warehouseReturn.isPending;
+  const busy = opsConfirm.isPending || opsReturn.isPending || finalClose.isPending || legacyReview.isPending || legacyClose.isPending || warehouseReturn.isPending || returnedDecision.isPending;
 
   const failure = (e: unknown) => {
     const code = e instanceof InternalOrderActionError ? e.code : null;
@@ -230,8 +233,14 @@ export default function InternalReviewChainPanel({ order }: { order: InternalWor
   const actorIsMe = (a: ReviewChainActor | null) =>
     a === "MAINTENANCE_MANAGER" ? canReview : a === "OPERATIONS_MANAGER" ? (opsView.confirm || opsView.return) : a === "TECHNICIAN" ? !canReview && !(opsView.confirm || opsView.return) : false;
   const stageKey = wf && STAGE_KEYS.includes(wf.stage) ? wf.stage : null;
+  // The server reports IN_EXECUTION as soon as the order is in progress, even when nobody holds its work yet.
+  const awaitingAssignment = wf?.stage === "IN_EXECUTION" && !!order.tasks && !order.tasks.some((task) => task.status !== "CLOSED" && task.assignedUserId != null);
+  // Reconciliation detail belongs to Maintenance; an Operations-only viewer just needs to know it is still open.
+  const operationsOnly = canOps && !canReview;
+  const showPartsTable = (flags.chain || flags.warehouseReturn) && !operationsOnly;
+  const showPartsWarning = operationsOnly && flags.chain && blockingLocal && order.status !== "CLOSED" && order.status !== "CANCELLED";
 
-  const hasActions = opsBlockedBySeparation || flags.opsConfirm || flags.opsReturn || flags.finalClose || flags.legacyReview || flags.legacyClose || flags.warehouseReturn;
+  const hasActions = opsBlockedBySeparation || flags.opsConfirm || flags.opsReturn || flags.finalClose || flags.returnDecision || flags.legacyReview || flags.legacyClose || flags.warehouseReturn;
   const showHistory = flags.chain || (order.reviewHistory ?? []).length > 0;
   if (!flags.chain && !hasActions && !showHistory) return null;
 
@@ -241,8 +250,10 @@ export default function InternalReviewChainPanel({ order }: { order: InternalWor
         <Card className="border-primary/40" data-testid="next-action-banner">
           <CardContent className="space-y-1 py-4 text-sm">
             <p className="font-medium">{t("internalWorkOrders.chain.bannerTitle")}</p>
-            {stageKey ? <p data-testid="banner-stage">{t(`internalWorkOrders.chain.stage.${stageKey}`)}</p> : null}
-            {wf.nextActor ? (
+            {stageKey ? <p data-testid="banner-stage">{t(`internalWorkOrders.chain.stage.${awaitingAssignment ? "AWAITING_ASSIGNMENT" : wf.returnedByOperations ? "RETURNED_BY_OPERATIONS" : stageKey}`)}</p> : null}
+            {awaitingAssignment ? (
+              <p className="text-muted-foreground" data-testid="banner-awaiting-assignment">{t("internalWorkOrders.chain.awaitingAssignment")}</p>
+            ) : wf.nextActor ? (
               actorIsMe(wf.nextActor) ? (
                 <p className="font-medium text-primary" data-testid="banner-you">{t("internalWorkOrders.chain.you")}</p>
               ) : (
@@ -268,7 +279,7 @@ export default function InternalReviewChainPanel({ order }: { order: InternalWor
               </p>
             ) : null}
 
-            {flags.opsConfirm || flags.opsReturn || flags.finalClose ? (
+            {flags.opsConfirm || flags.opsReturn || flags.finalClose || flags.returnDecision ? (
               <div className="space-y-1">
                 <Label htmlFor="chain-comment">{t("internalWorkOrders.chain.comment.label")}</Label>
                 <Textarea
@@ -282,7 +293,7 @@ export default function InternalReviewChainPanel({ order }: { order: InternalWor
                   data-testid="chain-comment"
                 />
                 <p className="text-xs text-muted-foreground">
-                  {flags.opsConfirm || flags.opsReturn ? t("internalWorkOrders.chain.comment.hintOps") : t("internalWorkOrders.chain.comment.hintClose")}
+                  {flags.opsConfirm || flags.opsReturn ? t("internalWorkOrders.chain.comment.hintOps") : flags.returnDecision ? t("internalWorkOrders.chain.comment.hintReturned") : t("internalWorkOrders.chain.comment.hintClose")}
                 </p>
               </div>
             ) : null}
@@ -343,6 +354,29 @@ export default function InternalReviewChainPanel({ order }: { order: InternalWor
                   >
                     {opsReturn.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCcw className="h-4 w-4 rtl:-scale-x-100" />} {t("internalWorkOrders.chain.ops.return")}
                   </Button>
+              ) : null}
+              {flags.returnDecision ? (
+                <>
+                  <Button
+                    size="sm"
+                    disabled={busy}
+                    className="gap-1"
+                    data-testid="resend-to-ops"
+                    onClick={() => returnedDecision.mutate({ id: order.id, decision: "APPROVE", reviewNote: trimmed || undefined }, { onSuccess: done(t("internalWorkOrders.chain.returned.resent")), onError: failure })}
+                  >
+                    <CheckCircle className="h-4 w-4" /> {t("internalWorkOrders.chain.returned.resend")}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="destructive"
+                    disabled={busy || !trimmed}
+                    className="gap-1"
+                    data-testid="return-to-technician"
+                    onClick={() => returnedDecision.mutate({ id: order.id, decision: "REJECT", reviewNote: trimmed }, { onSuccess: done(t("internalWorkOrders.chain.returned.sentBack")), onError: failure })}
+                  >
+                    <RotateCcw className="h-4 w-4 rtl:-scale-x-100" /> {t("internalWorkOrders.chain.returned.toTechnician")}
+                  </Button>
+                </>
               ) : null}
               {flags.finalClose ? (
                 <Button
@@ -409,7 +443,12 @@ export default function InternalReviewChainPanel({ order }: { order: InternalWor
         </Card>
       ) : null}
 
-      {flags.chain || flags.warehouseReturn ? <PartsTable order={order} /> : null}
+      {showPartsWarning ? (
+        <p className="flex items-center gap-2 rounded-md border border-amber-500/60 p-3 text-sm text-amber-700 dark:text-amber-400" role="status" data-testid="parts-unsettled-warning">
+          <AlertTriangle className="h-4 w-4 shrink-0" /> {t("internalWorkOrders.chain.parts.unsettledWarning")}
+        </p>
+      ) : null}
+      {showPartsTable ? <PartsTable order={order} /> : null}
       {showHistory ? <ReviewHistoryList history={order.reviewHistory ?? []} /> : null}
     </div>
   );

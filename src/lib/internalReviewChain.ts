@@ -43,6 +43,8 @@ export interface OrderActionFlags {
   opsConfirm: boolean;
   opsReturn: boolean;
   finalClose: boolean;
+  /** Operations returned a chain order to Maintenance: resend it, or return it to the technician. */
+  returnDecision: boolean;
 }
 
 export function orderActionFlags(
@@ -61,6 +63,7 @@ export function orderActionFlags(
     opsConfirm: chain && ops.confirm && order.status === "AWAITING_OPS_CONFIRMATION",
     opsReturn: chain && ops.return && order.status === "AWAITING_OPS_CONFIRMATION",
     finalClose: chain && can.review && order.status === "AWAITING_FINAL_CLOSURE",
+    returnDecision: chain && can.review && order.status === "UNDER_REVIEW",
   };
 }
 

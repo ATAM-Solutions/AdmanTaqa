@@ -67,5 +67,6 @@
   "closureReview": "External work closure",
   "providerReviewQueue": "Technician report review",
   "internalReviewQueue": "Internal work order review",
-  "mySparePartsRequests": "My spare-parts requests"
+  "mySparePartsRequests": "My spare-parts requests",
+  "internalMaintenanceReports": "Maintenance reports"
 }

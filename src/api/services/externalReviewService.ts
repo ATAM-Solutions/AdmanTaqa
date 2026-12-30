@@ -39,6 +39,8 @@ export interface JobReview {
   jobOrderId: number;
   status: string;
   reviewStage: ReviewStage;
+  /** provider view only: a visit may still be started or checked into in this execution cycle */
+  newVisitAllowed?: boolean;
   nextActor: NextActor;
   /** version of the LATEST report: 2 = review chain, 1 / null = legacy (never convert) */
   workflowVersion?: 2 | 1 | null;

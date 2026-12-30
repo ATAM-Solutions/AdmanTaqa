@@ -8,6 +8,7 @@ import StationReviewPanel from "@/components/execution/StationReviewPanel";
 import ReviewHistory from "@/components/execution/ReviewHistory";
 import ReportPackage from "@/components/execution/ReportPackage";
 import OutcomeBadges from "@/components/execution/OutcomeBadges";
+import FinalReportLink from "@/components/execution/FinalReportLink";
 import { fetchJobReview } from "@/api/services/externalReviewService";
 import { useAuth } from "@/context/AuthContext";
 import { useState, useRef } from "react";
@@ -230,6 +231,7 @@ export default function StationJobOrderDetail() {
 
       <FlowBreadcrumb side="station" current="jobOrder" rfqId={order.externalRequestId} jobOrderId={order.id} />
       <NextActionBanner action={nextAction} />
+      {review?.outcome.technicalApproved && order.externalRequestId && hasPermission("station.requests.read") ? <FinalReportLink to={`/reports/requests/${order.externalRequestId}`} /> : null}
       {review && review.reviewStage !== "LEGACY_SINGLE_STEP" && review.reviewStage !== "NOT_SUBMITTED" && (
         <>
           <StationReviewPanel jobOrderId={order.id} review={review} reportId={twoStepReport?.id ?? review.rounds[review.rounds.length - 1]?.reportId ?? null} />

@@ -52,7 +52,8 @@ export function technicianStages(progress: TaskProgress): TaskProgressStage[] {
  */
 export type DisplayStageState = TaskProgressStage["state"] | "folded";
 export function managementStageStates(progress: TaskProgress): { stage: TaskProgressStage; state: DisplayStageState }[] {
-  const closedAndApproved = progress.status === "CLOSED" && !!progress.reviewedAt;
+  // review-chain tasks get this step from the server, with reviewer and time, only when the approval was recorded
+  const closedAndApproved = !progress.reviewChain && progress.status === "CLOSED" && !!progress.reviewedAt;
   return progress.stages.map((stage) => ({
     stage,
     state: closedAndApproved && stage.key === "under_review" && stage.state === "unknown" ? "folded" : stage.state,

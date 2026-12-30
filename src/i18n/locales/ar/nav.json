@@ -67,5 +67,6 @@
   "closureReview": "إغلاق الأعمال الخارجية",
   "providerReviewQueue": "مراجعة تقارير الفنيين",
   "internalReviewQueue": "مراجعة أوامر العمل الداخلية",
-  "mySparePartsRequests": "طلبات قطع الغيار الخاصة بي"
+  "mySparePartsRequests": "طلبات قطع الغيار الخاصة بي",
+  "internalMaintenanceReports": "تقارير الصيانة"
 }

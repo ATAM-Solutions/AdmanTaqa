@@ -14,6 +14,8 @@ export interface TaskProgressStage {
 export interface TaskProgress {
   stages: TaskProgressStage[];
   currentStage: string | null;
+  /** Set by the server for review-chain tasks. */
+  reviewChain?: boolean;
   status: string;
   awaitingApproval: boolean;
   pendingStage: string | null;

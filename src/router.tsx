@@ -66,6 +66,7 @@ import BranchRequestDetails from "./pages/BranchRequests/BranchRequestDetails";
 import InternalWorkOrders from "./pages/Station/InternalWorkOrders";
 import InternalWorkOrdersReviewQueue from "./pages/Station/InternalWorkOrdersReviewQueue";
 import InternalWorkOrderDetail from "./pages/Station/InternalWorkOrderDetail";
+import InternalMaintenanceReports from "./pages/Station/InternalMaintenanceReports";
 import WarehouseRequestDetail from "./pages/Warehouse/WarehouseRequestDetail";
 import WarehouseInventory from "./pages/Warehouse/WarehouseInventory";
 import WarehouseManagement from "./pages/Warehouse/WarehouseManagement";
@@ -523,6 +524,14 @@ export const router = createHashRouter([
         ),
       },
       {
+        path: "reports/jobs/:id",
+        element: (
+          <RouteAccessGuard pathKey="reports/jobs/:id">
+            <FinalReportPage root="providerJob" />
+          </RouteAccessGuard>
+        ),
+      },
+      {
         path: "warehouses",
         element: (
           <RouteAccessGuard pathKey="warehouses">
@@ -567,6 +576,14 @@ export const router = createHashRouter([
         element: (
           <RouteAccessGuard pathKey="internal-work-orders/review-queue">
             <InternalWorkOrdersReviewQueue />
+          </RouteAccessGuard>
+        ),
+      },
+      {
+        path: "internal-work-orders/reports",
+        element: (
+          <RouteAccessGuard pathKey="internal-work-orders/reports">
+            <InternalMaintenanceReports />
           </RouteAccessGuard>
         ),
       },

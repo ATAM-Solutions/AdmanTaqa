@@ -63,6 +63,7 @@ export interface InternalWorkflowState {
   legacy: boolean;
   stage: InternalWorkflowStage;
   nextActor: ReviewChainActor | null;
+  returnedByOperations?: boolean;
   partsBlockingClosure: boolean;
   canFinalClose: boolean;
 }
